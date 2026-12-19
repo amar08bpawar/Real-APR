@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Real APR — the true cost of a loan, before you sign</title>
+    <meta
+      name="description"
+      content="Check the true APR, Loan Risk Score, document warning signs, and compare multiple Indian loan offers before you sign."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/vendor/three/build/three.module.js",
+          "three/addons/": "/vendor/three/addons/"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="ambient-backdrop" aria-hidden="true"></div>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container hero-shell">
+        <div class="hero-copy">
+          <div class="hero-badges">
+            <p class="header-note">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              Reads English &amp; Hindi offers
+            </p>
+            <button
+              id="btn-open-methodology"
+              type="button"
+              class="btn-chip"
+              aria-haspopup="dialog"
+              aria-controls="methodology-modal"
+            >
+              How APR is calculated
+            </button>
+          </div>
+          <div class="brand-lockup">
+            <h1 class="brand-title">Real APR</h1>
+            <p class="brand-tagline">The true cost of a loan, before you sign</p>
+          </div>
+          <p class="hero-lead">
+            Processing fees, 18% GST, deducted insurance, and flat-rate structures quietly raise what you pay.
+            Inspect every rupee, check document warning signs, and compare multiple offers with deterministic maths.
+          </p>
+        </div>
+
+        <aside class="hero-stage-card" aria-label="Interactive 3D true cost balance">
+          <div
+            id="apr-3d-stage"
+            class="apr-3d-stage"
+            role="img"
+            aria-label="3D balance scale comparing advertised loan rate in teal on the left with real APR including fees in amber on the right"
+          >
+            <canvas id="apr-3d-canvas"></canvas>
+          </div>
+          <div class="stage-hud">
+            <span class="stage-legend">
+              <span class="swatch swatch-teal" aria-hidden="true"></span>Advertised
+            </span>
+            <span id="stage-gap-pill" class="stage-gap-pill">0.00 pp gap</span>
+            <span class="stage-legend">
+              <span class="swatch swatch-amber" aria-hidden="true"></span>Real + fees
+            </span>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <main id="main-content" class="container main-content">
+      <!-- Module Switcher -->
+      <nav class="module-nav" aria-label="Real APR modules">
+        <div class="module-tabs" role="tablist">
+          <button
+            id="tab-single"
+            type="button"
+            class="module-tab is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="module-single"
+            data-module-tab="single"
+          >
+            <span class="tab-title">Single Offer APR</span>
+            <span class="tab-sub">APR + Risk Score</span>
+          </button>
+          <button
+            id="tab-doccheck"
+            type="button"
+            class="module-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="module-doccheck"
+            data-module-tab="doccheck"
+          >
+            <span class="tab-title">Document Check</span>
+            <span class="tab-sub">Warning signs &amp; RBI</span>
+          </button>
+          <button
+            id="tab-agent"
+            type="button"
+            class="module-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="module-agent"
+            data-module-tab="agent"
+          >
+            <span class="tab-title">Loan Agent</span>
+            <span class="tab-sub">Compare 2–3 offers</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Global inline alert banner -->
+      <div id="global-alert" class="alert alert-error" role="alert" hidden>
+        <p id="global-alert-text"></p>
+      </div>
+
+      <!-- ================================================================
+           MODULE A: SINGLE OFFER REAL APR + DETERMINISTIC LOAN RISK SCORE
+           ================================================================ -->
+      <div id="module-single" class="module-panel" role="tabpanel" aria-labelledby="tab-single">
+        <!-- 3-step progress bar -->
+        <nav class="stepper" aria-label="Loan check progress">
+          <div class="stepper-rail" aria-hidden="true">
+            <div id="stepper-rail-fill" class="stepper-rail-fill"></div>
+          </div>
+          <ol class="stepper-list">
+            <li class="stepper-item is-active" data-step-indicator="1" aria-current="step">
+              <span class="step-badge" aria-hidden="true">1</span>
+              <span class="step-label">Upload your loan offer</span>
+            </li>
+            <li class="stepper-item" data-step-indicator="2">
+              <span class="step-badge" aria-hidden="true">2</span>
+              <span class="step-label">Review and confirm</span>
+            </li>
+            <li class="stepper-item" data-step-indicator="3">
+              <span class="step-badge" aria-hidden="true">3</span>
+              <span class="step-label">Real APR results</span>
+            </li>
+          </ol>
+        </nav>
+
+        <!-- STEP 1: Upload -->
+        <section id="step-1" class="card step-panel is-entering" aria-labelledby="step-1-heading">
+          <div class="panel-header">
+            <span class="step-eyebrow">Step 1 of 3 &middot; Document intake</span>
+            <h2 id="step-1-heading" tabindex="-1">Upload your loan offer</h2>
+            <p class="panel-subtitle">
+              Upload a sanction letter, Key Fact Statement (KFS), or loan quote as a PDF or clear photo.
+              We read English and Hindi text on the server and pull out the numbers for you to verify.
+            </p>
+          </div>
+
+          <div
+            id="dropzone"
+            class="dropzone"
+            role="button"
+            tabindex="0"
+            aria-describedby="upload-constraints"
+          >
+            <input
+              id="file-input"
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp"
+              hidden
+            />
+            <div class="dropzone-icon-shell" aria-hidden="true">
+              <div class="dropzone-icon">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="12" y1="18" x2="12" y2="12" />
+                  <polyline points="9 15 12 12 15 15" />
+                </svg>
+              </div>
+            </div>
+            <p class="dropzone-primary">Drop your loan offer here, or <span class="link-like">browse files</span></p>
+            <p id="upload-constraints" class="dropzone-hint">PDF, PNG, JPG, or WebP &middot; max 15 MB</p>
+            <p id="selected-file-name" class="selected-file" hidden></p>
+          </div>
+
+          <div id="upload-error" class="inline-error" role="alert" hidden></div>
+
+          <div id="extract-status" class="extract-status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Reading your document on the server and checking each fee clause…</span>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-extract" type="button" class="btn btn-primary" disabled>
+              Read loan offer
+            </button>
+            <button id="btn-manual" type="button" class="btn btn-secondary">
+              Enter numbers by hand
+            </button>
+            <button id="btn-step1-doccheck" type="button" class="btn btn-ghost" hidden>
+              Run Document Check on this file
+            </button>
+          </div>
+
+          <p class="privacy-note">
+            Files are processed in memory on the server to read the loan terms and are not saved to a database.
+            Your confirmation is required before any APR calculation runs.
+          </p>
+        </section>
+
+        <!-- STEP 2: Review & confirm -->
+        <section id="step-2" class="card step-panel" aria-labelledby="step-2-heading" hidden>
+          <div class="panel-header">
+            <span class="step-eyebrow">Step 2 of 3 &middot; Borrower verification</span>
+            <h2 id="step-2-heading" tabindex="-1">Review and confirm</h2>
+            <p class="panel-subtitle">
+              Check every figure against your document before calculating. Only the values you confirm below are used.
+            </p>
+          </div>
+
+          <div id="extraction-summary" class="summary-banner" hidden></div>
+
+          <form id="review-form" novalidate>
+            <!-- Group 1: Core loan terms -->
+            <fieldset class="form-group-card stagger-item" style="--stagger: 0">
+              <legend>Core loan terms</legend>
+              <div class="form-grid">
+                <div class="field" data-field-wrap="loanAmount">
+                  <label for="f-loanAmount">Loan amount (₹) <span class="req">*</span></label>
+                  <input id="f-loanAmount" name="loanAmount" type="number" inputmode="decimal" min="1" step="any" placeholder="e.g. 200000" required />
+                  <p class="field-meta" data-source-for="loanAmount"></p>
+                </div>
+
+                <div class="field" data-field-wrap="tenureMonths">
+                  <label for="f-tenureMonths">Tenure (months) <span class="req">*</span></label>
+                  <input id="f-tenureMonths" name="tenureMonths" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="e.g. 24" required />
+                  <p class="field-meta" data-source-for="tenureMonths"></p>
+                </div>
+
+                <div class="field" data-field-wrap="annualRatePct">
+                  <label for="f-annualRatePct">Annual interest rate (%) <span class="req">*</span></label>
+                  <input id="f-annualRatePct" name="annualRatePct" type="number" inputmode="decimal" min="0" max="300" step="any" placeholder="e.g. 14" required />
+                  <p class="field-meta" data-source-for="annualRatePct"></p>
+                </div>
+
+                <div class="field" data-field-wrap="rateType">
+                  <label for="f-rateType">Interest rate type <span class="req">*</span></label>
+                  <select id="f-rateType" name="rateType" required>
+                    <option value="">Select rate type</option>
+                    <option value="reducing">Reducing balance</option>
+                    <option value="flat">Flat rate</option>
+                  </select>
+                  <p class="field-meta" data-source-for="rateType"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Group 2: Upfront fees & GST -->
+            <fieldset class="form-group-card stagger-item" style="--stagger: 1">
+              <legend>Upfront fees and taxes</legend>
+              <p class="fieldset-help">
+                Enter either a fixed processing fee amount or a percentage. If both are filled, the fixed INR amount is used.
+                GST defaults to 18% on processing, documentation, and admin fees if left blank.
+              </p>
+              <div class="form-grid">
+                <div class="field" data-field-wrap="processingFeeAmount">
+                  <label for="f-processingFeeAmount">Processing fee (₹)</label>
+                  <input id="f-processingFeeAmount" name="processingFeeAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 4000" />
+                  <p class="field-meta" data-source-for="processingFeeAmount"></p>
+                </div>
+
+                <div class="field" data-field-wrap="processingFeePct">
+                  <label for="f-processingFeePct">Processing fee (%)</label>
+                  <input id="f-processingFeePct" name="processingFeePct" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="e.g. 2" />
+                  <p class="field-meta" data-source-for="processingFeePct"></p>
+                </div>
+
+                <div class="field" data-field-wrap="documentationFee">
+                  <label for="f-documentationFee">Documentation fee (₹)</label>
+                  <input id="f-documentationFee" name="documentationFee" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 1000" />
+                  <p class="field-meta" data-source-for="documentationFee"></p>
+                </div>
+
+                <div class="field" data-field-wrap="adminFee">
+                  <label for="f-adminFee">Admin fee (₹)</label>
+                  <input id="f-adminFee" name="adminFee" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 500" />
+                  <p class="field-meta" data-source-for="adminFee"></p>
+                </div>
+
+                <div class="field" data-field-wrap="otherUpfrontCharges">
+                  <label for="f-otherUpfrontCharges">Other upfront charges (₹)</label>
+                  <input id="f-otherUpfrontCharges" name="otherUpfrontCharges" type="number" inputmode="decimal" min="0" step="any" placeholder="Stamp duty, CERSAI, login fee…" />
+                  <p class="field-meta" data-source-for="otherUpfrontCharges"></p>
+                </div>
+
+                <div class="field" data-field-wrap="gstPct">
+                  <label for="f-gstPct">GST on fees (%)</label>
+                  <input id="f-gstPct" name="gstPct" type="number" inputmode="decimal" min="0" max="50" step="any" placeholder="Defaults to 18" />
+                  <p class="field-meta" data-source-for="gstPct"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Group 3: Insurance & recurring charges -->
+            <fieldset class="form-group-card stagger-item" style="--stagger: 2">
+              <legend>Insurance and recurring monthly charges</legend>
+              <div class="form-grid">
+                <div class="field" data-field-wrap="insurancePremium">
+                  <label for="f-insurancePremium">Insurance premium (₹)</label>
+                  <input id="f-insurancePremium" name="insurancePremium" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 3500" />
+                  <p class="field-meta" data-source-for="insurancePremium"></p>
+                </div>
+
+                <div class="field field-select-bool" data-field-wrap="insuranceDeducted">
+                  <label for="f-insuranceDeducted">Insurance deducted from disbursal?</label>
+                  <select id="f-insuranceDeducted" name="insuranceDeducted">
+                    <option value="">Not specified</option>
+                    <option value="true">Yes — deducted before disbursal</option>
+                    <option value="false">No — added to first instalment</option>
+                  </select>
+                  <p class="field-meta" data-source-for="insuranceDeducted"></p>
+                </div>
+
+                <div class="field" data-field-wrap="monthlyCharge">
+                  <label for="f-monthlyCharge">Extra monthly charge (₹)</label>
+                  <input id="f-monthlyCharge" name="monthlyCharge" type="number" inputmode="decimal" min="0" step="any" placeholder="Any monthly fee beyond EMI" />
+                  <p class="field-meta" data-source-for="monthlyCharge"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Group 4: Exit terms, mandates & optional income -->
+            <fieldset class="form-group-card stagger-item" style="--stagger: 3">
+              <legend>Exit terms, mandates, penalties, and optional income</legend>
+              <div class="form-grid">
+                <div class="field" data-field-wrap="prepaymentChargePct">
+                  <label for="f-prepaymentChargePct">Prepayment / foreclosure charge (%)</label>
+                  <input id="f-prepaymentChargePct" name="prepaymentChargePct" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="e.g. 4" />
+                  <p class="field-meta" data-source-for="prepaymentChargePct"></p>
+                </div>
+
+                <div class="field field-select-bool" data-field-wrap="autoDebitMandate">
+                  <label for="f-autoDebitMandate">Auto-debit mandate required (NACH / e-NACH)?</label>
+                  <select id="f-autoDebitMandate" name="autoDebitMandate">
+                    <option value="">Not specified</option>
+                    <option value="true">Yes — auto-debit required</option>
+                    <option value="false">No auto-debit mandate</option>
+                  </select>
+                  <p class="field-meta" data-source-for="autoDebitMandate"></p>
+                </div>
+
+                <div class="field field-full" data-field-wrap="penaltyTerms">
+                  <label for="f-penaltyTerms">Late payment or bounce penalty terms</label>
+                  <textarea id="f-penaltyTerms" name="penaltyTerms" rows="2" placeholder="One short sentence on late or ECS/NACH bounce fees"></textarea>
+                  <p class="field-meta" data-source-for="penaltyTerms"></p>
+                </div>
+
+                <div class="field field-full field-optional-income">
+                  <label for="f-monthlyIncome">Your net monthly income (₹, optional)</label>
+                  <input id="f-monthlyIncome" name="monthlyIncome" type="number" inputmode="decimal" min="1" step="any" placeholder="Optional — used only to score EMI-to-income ratio in Loan Risk Score" />
+                  <p class="field-meta">
+                    Leave blank if you prefer not to enter income. You can also adjust this on the results screen.
+                  </p>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="confirm-box stagger-item" style="--stagger: 4">
+              <label class="checkbox-label" for="confirm-values">
+                <input id="confirm-values" type="checkbox" />
+                <span>
+                  I have checked these numbers against my loan offer and confirm they should be used to calculate Real APR.
+                </span>
+              </label>
+            </div>
+
+            <div id="review-error" class="inline-error" role="alert" hidden></div>
+
+            <div class="action-row">
+              <button id="btn-calculate" type="submit" class="btn btn-primary">
+                Calculate Real APR
+              </button>
+              <button id="btn-back-upload" type="button" class="btn btn-secondary">
+                Back to upload
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- STEP 3: Results -->
+        <section id="step-3" class="step-panel" aria-labelledby="step-3-heading" hidden>
+          <div class="card results-hero stagger-item" style="--stagger: 0">
+            <div class="panel-header">
+              <span class="step-eyebrow">Step 3 of 3 &middot; Deterministic APR audit</span>
+              <h2 id="step-3-heading" tabindex="-1">Your Real APR results</h2>
+              <p id="results-gap-sentence" class="gap-sentence"></p>
+            </div>
+
+            <div class="comparison-grid">
+              <!-- Advertised Cost -->
+              <article class="cost-card cost-advertised tilt-card" aria-labelledby="adv-heading">
+                <div class="card-sheen" aria-hidden="true"></div>
+                <p id="adv-heading" class="cost-card-kicker">Advertised cost</p>
+                <p class="cost-apr-value">
+                  <span id="adv-apr">—</span><span class="apr-unit">% p.a.</span>
+                </p>
+                <p class="cost-sub" id="adv-sub">Effective annual rate: <strong id="adv-ear">—</strong>%</p>
+                <dl class="cost-metrics">
+                  <div>
+                    <dt>EMI</dt>
+                    <dd id="adv-emi">—</dd>
+                  </div>
+                  <div>
+                    <dt>Amount received</dt>
+                    <dd id="adv-disbursed">—</dd>
+                  </div>
+                  <div>
+                    <dt>Monthly outflow</dt>
+                    <dd id="adv-outflow">—</dd>
+                  </div>
+                </dl>
+              </article>
+
+              <!-- Real Cost -->
+              <article class="cost-card cost-real tilt-card" aria-labelledby="real-heading">
+                <div class="card-sheen" aria-hidden="true"></div>
+                <p id="real-heading" class="cost-card-kicker">Real cost</p>
+                <p class="cost-apr-value">
+                  <span id="real-apr">—</span><span class="apr-unit">% p.a.</span>
+                </p>
+                <p class="cost-sub">Effective annual rate: <strong id="real-ear">—</strong>%</p>
+                <dl class="cost-metrics">
+                  <div>
+                    <dt>EMI</dt>
+                    <dd id="real-emi">—</dd>
+                  </div>
+                  <div>
+                    <dt>Amount actually received</dt>
+                    <dd id="real-disbursed">—</dd>
+                  </div>
+                  <div>
+                    <dt>Monthly outflow</dt>
+                    <dd id="real-outflow">—</dd>
+                  </div>
+                </dl>
+                <p id="first-month-note" class="first-month-note" hidden></p>
+              </article>
+            </div>
+
+            <div class="results-actions">
+              <button id="btn-edit-numbers" type="button" class="btn btn-secondary">
+                Edit numbers
+              </button>
+              <button id="btn-check-another" type="button" class="btn btn-primary">
+                Check another offer
+              </button>
+              <button id="btn-results-doccheck" type="button" class="btn btn-ghost" hidden>
+                Run Document Check on uploaded file
+              </button>
+            </div>
+          </div>
+
+          <!-- Module 1: Deterministic Loan Risk Score Card -->
+          <section id="risk-score-card" class="card risk-card stagger-item" style="--stagger: 1" aria-labelledby="risk-score-heading">
+            <div class="risk-header">
+              <div>
+                <span class="step-eyebrow">Deterministic code &middot; 0–100 cost risk</span>
+                <h3 id="risk-score-heading">Loan Risk Score</h3>
+              </div>
+              <span id="risk-score-badge" class="risk-level-badge risk-low">Low cost risk</span>
+            </div>
+
+            <div class="risk-layout">
+              <div class="risk-gauge-wrap" aria-label="Loan Risk Score out of 100">
+                <svg class="risk-gauge-svg" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="risk-gauge-track" cx="60" cy="60" r="50" />
+                  <circle id="risk-gauge-arc" class="risk-gauge-arc" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+                </svg>
+                <div class="risk-gauge-center">
+                  <span id="risk-score-value" class="risk-score-num">0</span>
+                  <span class="risk-score-denom">/ 100</span>
+                </div>
+              </div>
+
+              <div class="risk-details">
+                <p id="risk-score-summary" class="risk-summary-text"></p>
+
+                <form id="risk-income-form" class="risk-income-bar" novalidate>
+                  <label for="risk-income-input">Optional net monthly income (₹):</label>
+                  <div class="risk-income-controls">
+                    <input
+                      id="risk-income-input"
+                      type="number"
+                      inputmode="decimal"
+                      min="1"
+                      step="any"
+                      placeholder="e.g. 35000"
+                    />
+                    <button id="btn-update-risk-income" type="submit" class="btn btn-secondary btn-sm">
+                      Update EMI ratio
+                    </button>
+                  </div>
+                  <p id="risk-income-error" class="inline-error" role="alert" hidden></p>
+                </form>
+
+                <div id="risk-contributors-list" class="risk-factors-list"></div>
+
+                <details class="risk-all-factors">
+                  <summary>View all 6 deterministic scoring factors</summary>
+                  <div id="risk-all-factors-list" class="risk-factors-list risk-factors-compact"></div>
+                </details>
+              </div>
+            </div>
+          </section>
+
+          <!-- Cost breakdown table -->
+          <section class="card stagger-item" style="--stagger: 2" aria-labelledby="breakdown-heading">
+            <h3 id="breakdown-heading">Full cost breakdown</h3>
+            <div class="table-wrap">
+              <table class="breakdown-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Notes</th>
+                    <th scope="col" class="num">Amount (₹)</th>
+                  </tr>
+                </thead>
+                <tbody id="breakdown-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Red flags -->
+          <section class="card stagger-item" style="--stagger: 3" aria-labelledby="redflags-heading">
+            <h3 id="redflags-heading">Red flags you should know</h3>
+            <div id="redflags-container" class="redflags-list"></div>
+          </section>
+
+          <p class="results-disclaimer" role="note">
+            Real APR reports costs and risks. It does not advise whether to borrow.
+          </p>
+        </section>
+      </div>
+
+      <!-- ================================================================
+           MODULE B: DOCUMENT CHECK (WARNING SIGNS & RBI VERIFICATION)
+           ================================================================ -->
+      <div id="module-doccheck" class="module-panel" role="tabpanel" aria-labelledby="tab-doccheck" hidden>
+        <section class="card step-panel" aria-labelledby="doccheck-heading">
+          <div class="panel-header">
+            <span class="step-eyebrow">Module 2 &middot; Self-consistency audit</span>
+            <h2 id="doccheck-heading" tabindex="-1">Document Check</h2>
+            <p class="panel-subtitle">
+              Compare a loan offer against itself to surface warning signs—such as a printed rate that disagrees with the stated EMI, pre-disbursal fee demands, missing APR or Key Fact Statement (KFS), mismatched totals, or fees hidden in fine print. Every finding quotes the document verbatim.
+            </p>
+          </div>
+
+          <div
+            id="doccheck-dropzone"
+            class="dropzone"
+            role="button"
+            tabindex="0"
+            aria-describedby="doccheck-constraints"
+          >
+            <input
+              id="doccheck-file-input"
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp"
+              hidden
+            />
+            <div class="dropzone-icon-shell" aria-hidden="true">
+              <div class="dropzone-icon">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              </div>
+            </div>
+            <p class="dropzone-primary">Drop a loan offer for Document Check, or <span class="link-like">browse files</span></p>
+            <p id="doccheck-constraints" class="dropzone-hint">PDF, PNG, JPG, or WebP &middot; max 15 MB &middot; English or Hindi</p>
+            <p id="doccheck-selected-file" class="selected-file" hidden></p>
+          </div>
+
+          <div id="doccheck-error" class="inline-error" role="alert" hidden></div>
+
+          <div id="doccheck-status" class="extract-status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Comparing printed rates, EMI maths, totals, and fine print on the server…</span>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-run-doccheck" type="button" class="btn btn-primary" disabled>
+              Run Document Check
+            </button>
+            <button id="btn-doccheck-reuse" type="button" class="btn btn-secondary" hidden>
+              Use file uploaded in Single Offer
+            </button>
+          </div>
+        </section>
+
+        <!-- Document Check Results -->
+        <section id="doccheck-results" class="step-panel" aria-labelledby="doccheck-results-heading" hidden>
+          <div class="card stagger-item" style="--stagger: 0">
+            <div class="panel-header">
+              <span class="step-eyebrow">Warning-sign findings &middot; Neutral audit</span>
+              <h3 id="doccheck-results-heading" tabindex="-1">Document Check results</h3>
+              <p id="doccheck-summary" class="gap-sentence"></p>
+            </div>
+
+            <div id="doccheck-implied-card" class="implied-rate-box" hidden></div>
+
+            <h4 class="sub-heading">Five self-consistency checks</h4>
+            <div id="doccheck-matrix" class="checks-matrix"></div>
+          </div>
+
+          <section class="card stagger-item" style="--stagger: 1" aria-labelledby="doccheck-warnings-heading">
+            <h3 id="doccheck-warnings-heading">Warning signs with quoted sources</h3>
+            <div id="doccheck-warnings-list" class="redflags-list"></div>
+          </section>
+
+          <section id="doccheck-rbi-card" class="card rbi-card stagger-item" style="--stagger: 2" aria-labelledby="doccheck-rbi-heading">
+            <span class="step-eyebrow">Independent verification</span>
+            <h3 id="doccheck-rbi-heading">Verify this lender on the RBI website</h3>
+            <p id="doccheck-rbi-prompt" class="rbi-prompt"></p>
+            <div id="doccheck-rbi-links" class="rbi-links"></div>
+          </section>
+
+          <p class="results-disclaimer" role="note">
+            Real APR reports costs and risks. It does not advise whether to borrow.
+          </p>
+        </section>
+      </div>
+
+      <!-- ================================================================
+           MODULE C: LOAN AGENT (GEMINI FUNCTION CALLING + HUMAN APPROVAL)
+           ================================================================ -->
+      <div id="module-agent" class="module-panel" role="tabpanel" aria-labelledby="tab-agent" hidden>
+        <!-- Offer Intake Card -->
+        <section id="agent-intake-card" class="card step-panel" aria-labelledby="agent-heading">
+          <div class="panel-header">
+            <span class="step-eyebrow">Module 3 &middot; Gemini function calling &middot; Human-approved</span>
+            <h2 id="agent-heading" tabindex="-1">Loan Agent — compare 2 to 3 offers</h2>
+            <p class="panel-subtitle">
+              Upload 2 or 3 loan offers (or enter figures by hand). The agent proposes each tool step—<code>extract_terms</code>, <code>calculate_apr</code>, <code>score_risk</code>, <code>compare_offers</code>, and <code>draft_lender_questions</code>—and waits for your approval before running it.
+            </p>
+          </div>
+
+          <div class="agent-guardrail-strip">
+            <strong>Strict boundaries:</strong> Every step is shown and requires your approval. Real APR never sends messages, never signs documents, and never advises whether to borrow.
+          </div>
+
+          <div id="agent-slots-container" class="agent-slots-grid"></div>
+
+          <div class="agent-intake-footer">
+            <div class="field agent-income-field">
+              <label for="agent-monthly-income">Optional net monthly income (₹)</label>
+              <input
+                id="agent-monthly-income"
+                type="number"
+                inputmode="decimal"
+                min="1"
+                step="any"
+                placeholder="Optional — adds EMI-to-income ratio to each offer's risk score"
+              />
+            </div>
+            <button id="btn-agent-toggle-third" type="button" class="btn btn-secondary">
+              + Add 3rd offer
+            </button>
+          </div>
+
+          <div id="agent-intake-error" class="inline-error" role="alert" hidden></div>
+
+          <div id="agent-start-status" class="extract-status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Starting Loan Agent session and preparing Step 1 for your approval…</span>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-agent-start" type="button" class="btn btn-primary">
+              Start Loan Agent
+            </button>
+          </div>
+        </section>
+
+        <!-- Active Session Approval Console -->
+        <section id="agent-session-panel" class="step-panel" aria-labelledby="agent-console-heading" hidden>
+          <div class="card">
+            <div class="agent-console-top">
+              <div>
+                <span class="step-eyebrow">Human-in-the-loop tool execution</span>
+                <h3 id="agent-console-heading" tabindex="-1">Loan Agent workspace</h3>
+              </div>
+              <button id="btn-agent-cancel" type="button" class="btn btn-secondary btn-sm">
+                Cancel run
+              </button>
+            </div>
+
+            <div id="agent-pending-card" class="agent-pending-card" hidden>
+              <div class="pending-head">
+                <span class="severity-pill pill-teal">Awaiting your approval</span>
+                <h4 id="agent-pending-title">Next proposed step</h4>
+              </div>
+              <div id="agent-pending-list" class="pending-calls-list"></div>
+              <div id="agent-review-editors" class="agent-review-editors" hidden></div>
+              <div id="agent-step-error" class="inline-error" role="alert" hidden></div>
+              <div id="agent-step-busy" class="extract-status" aria-live="polite" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <span>Executing approved step and asking Gemini for the next step…</span>
+              </div>
+              <div class="action-row">
+                <button id="btn-agent-approve" type="button" class="btn btn-primary">
+                  Approve &amp; run step
+                </button>
+                <button id="btn-agent-reject" type="button" class="btn btn-secondary">
+                  Skip this step
+                </button>
+              </div>
+            </div>
+
+            <div class="agent-log-section">
+              <h4 class="sub-heading">Step log</h4>
+              <ol id="agent-steps-log" class="agent-steps-log"></ol>
+            </div>
+          </div>
+        </section>
+
+        <!-- Agent Final Results Screen -->
+        <section id="agent-results" class="step-panel" aria-labelledby="agent-results-heading" hidden>
+          <div class="card stagger-item" style="--stagger: 0">
+            <div class="panel-header">
+              <span class="step-eyebrow">Ranked strictly by Real APR &middot; Lowest to highest</span>
+              <h3 id="agent-results-heading" tabindex="-1">Multi-offer comparison results</h3>
+            </div>
+
+            <div id="agent-ranking-container" class="agent-ranking-wrap"></div>
+
+            <div class="agent-explanation-box">
+              <h4>How these offers differ</h4>
+              <div id="agent-explanation" class="agent-explanation-text"></div>
+            </div>
+
+            <div class="results-actions">
+              <button id="btn-agent-reset" type="button" class="btn btn-primary">
+                Compare new offers
+              </button>
+            </div>
+          </div>
+
+          <section class="card stagger-item" style="--stagger: 1" aria-labelledby="agent-questions-heading">
+            <div class="questions-head">
+              <div>
+                <span class="step-eyebrow">Draft only &middot; Never sent automatically</span>
+                <h3 id="agent-questions-heading">Questions to ask each lender</h3>
+              </div>
+            </div>
+            <div id="agent-questions-container" class="agent-questions-grid"></div>
+          </section>
+
+          <p class="results-disclaimer" role="note">
+            Real APR reports costs and risks. It does not advise whether to borrow. Drafted questions are for your own use — Real APR never sends messages or signs anything.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <!-- Tactile glass methodology dialog -->
+    <dialog id="methodology-modal" class="glass-modal" aria-labelledby="modal-title">
+      <div class="modal-surface">
+        <div class="modal-header">
+          <div>
+            <span class="step-eyebrow">Deterministic calculation</span>
+            <h2 id="modal-title">How Real APR is calculated</h2>
+          </div>
+          <button id="btn-close-modal" type="button" class="btn-icon" aria-label="Close calculation guide">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="formula-block">
+            <h3>1. Net cash actually received (t = 0)</h3>
+            <p>
+              Processing fees, documentation fees, admin charges, GST on those fees (18% default), other upfront deductions, and any disbursal-deducted insurance are subtracted from the sanctioned loan amount.
+            </p>
+          </div>
+          <div class="formula-block">
+            <h3>2. Monthly cash outflows (t = 1 … n)</h3>
+            <p>
+              Reducing-balance EMI uses standard amortization; flat-rate EMI charges interest on the full initial principal throughout the tenure. Monthly extra fees are added each month, and non-deducted insurance is added to month 1.
+            </p>
+          </div>
+          <div class="formula-block">
+            <h3>3. Internal Rate of Return (IRR) &amp; Loan Risk Score</h3>
+            <p>
+              Our server solves for the exact monthly discount rate <code>m</code> where Net Present Value equals zero—using plain JavaScript bisection, never an AI model. Nominal Real APR is <code>m × 12</code>, and Effective Annual Rate is <code>(1 + m)¹² − 1</code>. Loan Risk Score (0–100) also runs purely in deterministic JavaScript.
+            </p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-modal-done" type="button" class="btn btn-primary">Got it</button>
+        </div>
+      </div>
+    </dialog>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="disclaimer">
+          Real APR reports costs and risks. It does not advise whether to borrow.
+        </p>
+
+        <div class="who-its-for">
+          <h2>Who it's for</h2>
+          <ul>
+            <li>Financial literacy programs</li>
+            <li>NGOs and social impact organizations</li>
+            <li>Loan comparison platforms</li>
+            <li>Lender compliance teams</li>
+          </ul>
+          <p class="footer-closing">Bringing transparency to borrowing across India.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/scene3d.js"></script>
+    <script type="module" src="/app.js"></script>
+    <script type="module" src="/modules.js"></script>
+  </body>
+</html>
